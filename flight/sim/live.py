@@ -34,7 +34,7 @@ class Live:
             self.stop()
             self.maze, self.app, self.note = maze, None, 'Starting ArduPilot and the sensors. This takes about 30 seconds.'
             (self.out / 'truth.jsonl').unlink(missing_ok=True)
-            self.p = subprocess.Popen([sys.executable, '-m', 'sim.fly', maze, str(self.k), '--gcs'], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            self.p = subprocess.Popen([sys.executable, '-m', 'sim.fly', maze, str(self.k), '--gcs'], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)  # Ctrl+C reaches only this program, which then stops the others in order
             threading.Thread(target=self.wait, args=(self.p,), daemon=True).start()
 
     def wait(self, p):
@@ -47,7 +47,7 @@ class Live:
         if self.p and self.p.poll() is None:
             self.p.send_signal(signal.SIGTERM)
             try:
-                self.p.wait(12)
+                self.p.wait(20)
             except subprocess.TimeoutExpired:
                 self.p.kill()
 
@@ -165,7 +165,8 @@ def main():
                 self.reply(503)
     srv = ThreadingHTTPServer(('127.0.0.1', a.port), Handler)
     srv.daemon_threads = True
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    for s in (signal.SIGTERM, signal.SIGHUP):  # also when the terminal window is closed
+        signal.signal(s, lambda *_: sys.exit(0))
     print(f'Open http://localhost:{a.port}', flush=True)
     try:
         L.start(a.maze)

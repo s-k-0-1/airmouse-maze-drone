@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Setup, exactly as in the README
         run: bash setup.sh
       - name: Short flight on real ArduPilot, then recall

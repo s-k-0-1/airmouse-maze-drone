@@ -60,13 +60,12 @@ silent, the flight controller can still hold the drone level and land it. The lo
 # 2 · System architecture
 
 ```
-RPLIDAR A1 ──USB──►┌───────────────────────────┐          ┌───────────────────────────┐
- 5.5 turns/s       │  Jetson Orin Nano         │  UART7   │  TBS Lucid H7             │
-RealSense D455 ───►│  map · route · survivors  │◄────────►│  ArduPilot Copter 4.6.3   │──► ESC ──► motors
- colour + depth    │  ground station page      │ MAVLink  │  position filter · PID    │
-                   └───────────────────────────┘          │  failsafes                │◄── radio (safety pilot)
-                                                          └───────────────────────────┘
-                                              MTF-01 flow + height ──UART4──►┘
+RPLIDAR A1 ──USB──►┌──────────────────┐ UART7   ┌────────────────────┐
+RealSense D455 ───►│ Jetson Orin Nano │◄───────►│ TBS Lucid H7       │──► motors
+                   │ map, route,      │ MAVLink │ ArduPilot 4.6.3    │
+                   │ survivors        │         │ filter, PID, safety│◄── pilot radio
+                   └──────────────────┘         └────────────────────┘
+                     MTF-01 flow + height ──UART4──────►┘
 ```
 
 | Part of the program | Job | File |
@@ -132,7 +131,8 @@ ArduPilot, the detector's model file, the Lucid firmware and 60 mazes are all in
 
 > ⚠️ **Propellers off** until stage 6. Simulation cannot show vibration, wiring faults or a badly placed sensor.
 
-**Jetson** (Ubuntu 22.04, JetPack 6.1 or newer). It installs PyTorch, the camera and laser drivers, and sets a slow first speed of 0.4 m/s:
+**Jetson** (Ubuntu 22.04, JetPack 6.1 or newer). The script installs PyTorch, the camera and laser drivers, and sets a slow first speed of 0.4 m/s.
+It has been checked but not yet run on a real Jetson, so read what it prints:
 
 ```bash
 git clone https://github.com/s-k-0-1/airmouse-maze-drone.git
