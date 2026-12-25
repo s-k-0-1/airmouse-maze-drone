@@ -1,0 +1,12 @@
+# Only for stage 6 (first hover by hand and AutoTune, no maze, no Jetson). Load it AFTER the normal settings:
+#   python3 tools/fc_params.py write /dev/ttyACM0 hand.parm
+# Before the maze, write the normal settings again (same command without "hand.parm").
+# The controller must not wait for the laser position that does not exist in an open hall.
+VISO_TYPE,0
+EK3_SRC1_POSXY,0
+EK3_SRC1_POSZ,1
+EK3_SRC1_YAW,0
+# AutoTune on channel 8, one axis at a time: 1 roll, 2 pitch, 4 yaw. 0.05 = gentle.
+RC8_OPTION,17
+AUTOTUNE_AXES,1
+AUTOTUNE_AGGR,0.05

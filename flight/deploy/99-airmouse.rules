@@ -1,0 +1,2 @@
+# RPLIDAR A1 USB adapter (Silicon Labs CP210x) always appears as /dev/rplidar
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="rplidar", GROUP="dialout", MODE="0660"

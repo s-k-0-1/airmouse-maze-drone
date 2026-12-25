@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirMouse drone model</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#dfe6ec;font:15px/1.4 "Segoe UI",system-ui,sans-serif;color:#17202a}canvas{display:block}#o{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font-weight:600}
+#ui{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#fffffff0;border-radius:10px;padding:10px 16px}button{font:inherit;padding:6px 12px;border-radius:7px;border:1px solid #b6c1cb;background:#fff;cursor:pointer}.clean #ui{display:none}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><canvas id="c"></canvas><svg id="o"></svg>
+<div id="ui"><label>Take apart <input id="ex" type="range" min="0" max="1" step="0.01" value="0"></label><label><input id="names" type="checkbox"> Part names</label><label><input id="turn" type="checkbox" checked> Rotate</label><button id="stl">Download STL</button></div>
+<script type="module">
+import * as T from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { buildDrone, pullApart, toStl } from './drone-model.js';
+const $ = (i) => document.getElementById(i), clean = location.hash === '#clean'; if (clean) document.body.className = 'clean';
+const R = new T.WebGLRenderer({ canvas: $('c'), antialias: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
+const S = new T.Scene(), sky = new T.Color('#dfe6ec'); S.background = sky; S.fog = new T.Fog(sky, 2200, 4200);
+S.add(new T.HemisphereLight('#ffffff', '#aab4bd', 2.1)); const L = new T.DirectionalLight('#ffffff', 3); L.position.set(420, 900, 520); L.castShadow = true; L.shadow.mapSize.set(4096, 4096); Object.assign(L.shadow.camera, { left: -500, right: 500, top: 500, bottom: -500, far: 2200 }); L.shadow.radius = 4; L.shadow.bias = -0.0005; L.shadow.normalBias = 0.6; S.add(L); const B = new T.DirectionalLight('#bcd4ff', 1.2); B.position.set(-600, 250, -500); S.add(B);
+const floor = new T.Mesh(new T.CircleGeometry(3500, 64), new T.MeshStandardMaterial({ color: '#dfe6ec', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
+const { root, parts } = buildDrone(); S.add(root); const cam = new T.PerspectiveCamera(30, 1, 10, 6000), O = new OrbitControls(cam, R.domElement); O.enableDamping = true; O.maxPolarAngle = 1.75;
+let lift = 0; const NAMES = [['RPLIDAR A1 laser', 'lidar'], ['TBS Lucid H7', 'fc'], ['4-in-1 ESC', 'esc'], ['Jetson Orin Nano', 'jetson'], ['RealSense D455', 'camera'], ['6S battery', 'battery'], ['MTF-01 flow sensor', 'flow'], ['Propeller guards', 'guard', 160, 0, 90], ['Motor', 'motor0'], ['7-inch propeller', 'prop1'], ['Carbon frame', 'frame'], ['Receiver', 'radio']];
+const size = () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+const apart = (q) => { pullApart(parts, q); lift = 90 + 190 * q; root.position.y = lift; root.updateMatrixWorld(true); };
+const box = {}; for (const n in parts) { root.updateMatrixWorld(true); box[n] = new T.Box3().setFromObject(parts[n]).getCenter(new T.Vector3()); }
+function label(list) { $('o').innerHTML = list.map(([t, k, x, y, dx = 0, dy = 0, dz = 0]) => { const p = box[k].clone().add(parts[k].position); p.x += dx; p.y += dy + lift; p.z += dz; p.project(cam); const px = (p.x + 1) / 2 * innerWidth, py = (1 - p.y) / 2 * innerHeight, lx = x * innerWidth, ly = y * innerHeight, w = t.length * 9.6 + 28; return `<line x1="${px}" y1="${py}" x2="${lx}" y2="${ly}" stroke="#33414d" stroke-width="1.6"/><circle cx="${px}" cy="${py}" r="5.5" fill="#f0641e" stroke="#fff" stroke-width="2"/><rect x="${lx - w / 2}" y="${ly - 17}" width="${w}" height="34" rx="8" fill="#fff" stroke="#b6c1cb"/><text x="${lx}" y="${ly + 6}" font-size="18" text-anchor="middle" fill="#17202a">${t}</text>`; }).join(''); }
+const auto = () => { const q = NAMES.map(([t, k, ...d]) => { const p = box[k].clone().add(parts[k].position); p.x += d[0] || 0; p.y += lift; p.z += d[2] || 0; p.project(cam); return { t, k, d, x: p.x, y: (1 - p.y) / 2 }; }); const out = []; for (const s of [-1, 1]) { const a = q.sort((m, n) => m.x - n.x).slice(s < 0 ? 0 : 6, s < 0 ? 6 : 12).sort((m, n) => m.y - n.y); a.forEach((m, i) => out.push([m.t, m.k, s < 0 ? 0.13 : 0.87, 0.12 + i * 0.14, ...m.d])); } label(out); };
+window.view = (az, el, dist, y, q = 0) => { apart(q); cam.position.set(Math.sin(az) * Math.cos(el) * dist, y + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist); cam.lookAt(0, y, 0); cam.updateMatrixWorld(); R.render(S, cam); };
+window.label = label; window.stl = () => { pullApart(parts, 0); root.position.y = 0; const b = toStl(root); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+$('stl').onclick = () => { const a = document.createElement('a'); a.href = 'data:model/stl;base64,' + window.stl(); a.download = 'airmouse-drone.stl'; a.click(); };
+apart(0); cam.position.set(560, 420, 760); O.target.set(0, 90, 0);
+if (!clean) R.setAnimationLoop(() => { const q = +$('ex').value; apart(q); O.autoRotate = $('turn').checked; O.target.y = 90 + 190 * q; O.update(); R.render(S, cam); $('names').checked ? auto() : ($('o').innerHTML = ''); });
+window.ready = true;
+</script></html>

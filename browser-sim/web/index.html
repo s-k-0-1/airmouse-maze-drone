@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirMouse simulator</title><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script></head>
+<body>
+<canvas id="gl"></canvas><div id="labels"></div>
+<header>
+  <h1>AirMouse</h1>
+  <nav id="tabs"><button data-tab="fly" class="on">Flight</button><button data-tab="parts">Hardware</button><button data-tab="results">Test results</button></nav>
+</header>
+<section id="ctl" class="card fly">
+  <div class="row"><button id="start" class="go">Start mission</button><button id="next">New maze</button>
+    <label>Maze <input id="seed" type="number" min="0" max="99999" value="0"></label></div>
+  <p id="mazeName" class="hint"></p>
+  <div class="row"><span class="lab">Speed</span><span class="seg" id="speed"><button data-v="1" class="on">1×</button><button data-v="3">3×</button><button data-v="10">10×</button></span></div>
+  <div class="row"><span class="lab">View</span><span class="seg" id="view"><button data-v="chase" class="on">Chase</button><button data-v="orbit">Free</button><button data-v="top">Top</button><button data-v="onboard">Onboard</button></span></div>
+  <label class="row"><span class="lab">Wall cut</span><input id="cut" type="range" min="0.3" max="2.44" step="0.02" value="0.85" aria-label="Wall cut height"></label>
+</section>
+<section id="ops" class="card fly">
+  <button id="recall">Recall</button><button id="abort">Land now</button><button id="link">Cut radio</button><button id="stop" class="danger">Emergency stop</button>
+</section>
+<aside class="fly" id="gcs">
+  <div class="card" id="status"><div class="row between"><strong id="state">Ready</strong><span id="clock">0:00</span></div>
+    <div class="bar"><i id="prog"></i></div><div class="row between small"><span id="progT">0 of 225 squares checked</span><span id="found">0 survivors</span></div></div>
+  <div class="card"><h2>Map built by the drone</h2><canvas id="map"></canvas><p class="key"><i class="k1"></i>wall<i class="k2"></i>open<i class="k3"></i>not known<i class="k4"></i>laser</p></div>
+  <div id="feed" class="card"><h2>Camera</h2><canvas id="boxes"></canvas></div>
+  <div class="card"><h2>Depth</h2><canvas id="depth" width="64" height="42"></canvas></div>
+  <div class="card"><h2>Mission log</h2><ol id="log"></ol></div>
+  <div class="card" id="ref"><h2>Referee score <em>uses the true maze, hidden from the drone</em></h2><table id="score"></table></div>
+</aside>
+<footer class="fly card" id="tele"></footer>
+<section id="parts" class="card tab"><h2>What it carries</h2><table id="ptab"></table><label class="row"><span class="lab">Take apart</span><input id="explode" type="range" min="0" max="1" step="0.01" value="1"></label>
+  <p class="hint">Weights marked “assumed” are my estimates. Weigh your parts and edit <code>core/hardware.js</code>.</p></section>
+<section id="results" class="card tab"><h2>Mazes it had never seen</h2><div id="res"></div></section>
+<div id="msg" role="status"></div>
+<script type="module" src="main.js"></script></body></html>

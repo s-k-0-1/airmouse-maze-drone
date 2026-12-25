@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirMouse ground station</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#1c2321;--soft:#66706c;--line:#d9ddd8;--ok:#1b7f5c;--bad:#c0392b;--blue:#1f6feb;--floor:#e3f0e6;--warn:#b7690b}
+@media(prefers-color-scheme:dark){:root{--bg:#141817;--card:#1d2321;--ink:#e8ecea;--soft:#9aa5a0;--line:#333b38;--ok:#4cc79a;--bad:#ff7b6b;--blue:#6ea8ff;--floor:#22372f;--warn:#e9a94b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px;max-width:1300px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+canvas{width:100%;display:block}h1{font-size:18px;margin:0}h2{font-size:14px;margin:0 0 6px;color:var(--soft);font-weight:600}
+aside{display:grid;gap:12px;align-content:start}.row{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.row b{font-variant-numeric:tabular-nums}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{font:inherit;font-weight:600;padding:11px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}#start{grid-column:1/-1;background:var(--ok);color:#fff;border:0}#stop{background:var(--bad);color:#fff;border:0}
+@media(prefers-color-scheme:dark){#start,#stop{color:#10201a}}
+ul{list-style:none;margin:0;padding:0;font-size:14px}#log{max-height:190px;overflow:auto}.y{color:var(--ok)}.n{color:var(--bad)}#net{font-weight:600}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+</style>
+<main><section class="card"><header><h1 id="state">Connecting…</h1><span id="net" role="status"></span></header><canvas id="map" width="1000" height="1080" aria-label="Live map of the maze"></canvas></section>
+<aside><div class="card btns"><button id="start" disabled>Start mission</button><button id="home">Fly home</button><button id="land">Land here</button><button id="stop" style="grid-column:1/-1">Emergency stop: motors off</button></div>
+<div class="card" id="checks"><h2>Before take-off</h2><ul></ul></div><div class="card"><h2>Drone</h2><div id="tele"></div></div>
+<div class="card"><h2>Depth camera</h2><canvas id="cam" width="320" height="210"></canvas></div><div class="card"><h2>Mission log</h2><ul id="log"></ul></div></aside></main>
+<script>
+const $=i=>document.getElementById(i),key=new URLSearchParams(location.search).get('key')||'',css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();let last=0;
+const NAMES={WAIT:'On the pad',CARRY:'Carry test, motors stay off',TAKEOFF:'Taking off',EXPLORE:'Exploring',RETURN:'Flying home',LAND:'Landing',DONE:'Finished',FINISHED:'Finished'};
+async function send(c){try{const r=await fetch('/?c='+c,{method:'POST',headers:{'X-Airmouse':'1','X-Key':key}});if(!r.ok)throw 0}catch{$('net').textContent='Command NOT delivered';$('net').className='n'}}
+$('start').onclick=()=>send('start');$('home').onclick=()=>send('home');$('land').onclick=()=>send('land');
+let armed=0;$('stop').onclick=()=>{if(Date.now()-armed<3000){send('stop');armed=0;$('stop').textContent='Emergency stop: motors off'}else{armed=Date.now();$('stop').textContent='Press again: the drone will fall';setTimeout(()=>{$('stop').textContent='Emergency stop: motors off'},3000)}};
+const rows=(el,a)=>{el.replaceChildren(...a.map(([k,v,c])=>{const d=document.createElement('div');d.className='row';const s=document.createElement('span'),b=document.createElement('b');s.textContent=k;b.textContent=v;if(c)b.className=c;d.append(s,b);return d}))};
+function map(s){const c=$('map'),g=c.getContext('2d'),M=50,S=60,X=x=>M+x*S,Y=y=>M+(15-y)*S;g.clearRect(0,0,c.width,c.height);
+ g.fillStyle=css('--floor');s.done.forEach((r,j)=>r.forEach((d,i)=>{if(d)g.fillRect(X(i),Y(j+1),S,S)}));
+ g.fillStyle=css('--soft');g.font='20px system-ui';g.textAlign='center';for(let i=0;i<15;i++){g.fillText(String.fromCharCode(65+i),X(i+.5),M-14);g.fillText(i+1,M-24,Y(i+.5)+7)}
+ g.lineWidth=1;g.strokeStyle=css('--line');for(let i=0;i<=15;i++){g.beginPath();g.moveTo(X(i),Y(0));g.lineTo(X(i),Y(15));g.moveTo(X(0),Y(i));g.lineTo(X(15),Y(i));g.stroke()}
+ g.lineWidth=6;g.lineCap='round';g.strokeStyle=css('--ink');g.beginPath();s.h.forEach((r,j)=>r.forEach((w,i)=>{if(w===1){g.moveTo(X(i),Y(j));g.lineTo(X(i+1),Y(j))}}));s.v.forEach((r,j)=>r.forEach((w,i)=>{if(w===1){g.moveTo(X(i),Y(j));g.lineTo(X(i),Y(j+1))}}));g.stroke();
+ g.strokeStyle=css('--soft');g.lineWidth=2;g.strokeRect(X(.5)-18,Y(-.5)-18,36,36);g.fillStyle=css('--bad');s.points.forEach(p=>g.fillRect(X(p[0])-2,Y(p[1])-2,4,4));
+ const L=(P,col,w)=>{if(P.length<2)return;g.strokeStyle=css(col);g.lineWidth=w;g.beginPath();P.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke()};L(s.trail,'--soft',2);L(s.path,'--blue',4);
+ s.tags.forEach(t=>{g.fillStyle=css('--warn');g.beginPath();g.arc(X(t.x),Y(t.y),19,0,7);g.fill();g.fillStyle='#fff';g.font='bold 22px system-ui';g.fillText(t.n,X(t.x),Y(t.y)+8)});
+ g.save();g.translate(X(s.x),Y(s.y));g.rotate(-s.yaw);g.fillStyle=css('--blue');g.beginPath();g.moveTo(24,0);g.lineTo(-14,14);g.lineTo(-7,0);g.lineTo(-14,-14);g.fill();g.restore()}
+function cam(s){const c=$('cam'),g=c.getContext('2d');g.clearRect(0,0,320,210);if(!s.depth)return;const h=s.depth.length,w=s.depth[0].length;s.depth.forEach((r,j)=>r.forEach((d,i)=>{const q=d?1-Math.min(d/45,1):0;g.fillStyle=d?`rgb(${40+190*q},${60+130*q},${90+40*q})`:'#111';g.fillRect(i*320/w,j*210/h,320/w+1,210/h+1)}));g.strokeStyle='#ffd34d';g.lineWidth=3;s.dets.forEach(d=>g.strokeRect(d[0]*320,d[1]*210,(d[2]-d[0])*320,(d[3]-d[1])*210))}
+async function tick(){try{const r=await fetch('/state',{headers:{'X-Key':key},signal:AbortSignal.timeout(1500)});if(r.status===403){$('state').textContent='Wrong or missing key in the address';return}const s=await r.json();last=Date.now();
+ $('state').textContent=NAMES[s.state]||s.state;$('start').disabled=!(s.state==='WAIT'&&s.ready);const e=Object.entries(s.checks);$('checks').hidden=!e.length;$('checks').querySelector('ul').replaceChildren(...e.map(([k,v])=>{const l=document.createElement('li');l.className=v?'y':'n';l.textContent=(v?'✓ ':'✗ ')+k;return l}));
+ const n=s.done.flat().reduce((a,b)=>a+b,0);rows($('tele'),[['Time',Math.floor(s.time/60)+':'+String(Math.floor(s.time%60)).padStart(2,'0')],['Survivors',s.tags.length],['Cells checked',n+' of 225'],['Height',s.z.toFixed(2)+' m'],['Speed',s.speed.toFixed(2)+' m/s'],['Nearest wall',s.gap>8?'–':s.gap.toFixed(2)+' m',s.gap<.33?'n':''],['Battery',s.battery==null?'–':Math.round(s.battery*100)+'%  '+s.volts.toFixed(1)+' V',s.battery<.3?'n':''],['Laser',s.lidar+' turns/s, '+s.fails+' lost'],['Motors',s.armed?'on':'off']]);
+ $('log').replaceChildren(...s.log.slice().reverse().map(([t,m])=>{const l=document.createElement('li');l.textContent=t.toFixed(0)+' s  '+m;return l}));map(s);cam(s)}catch(e){}
+ const d=Date.now()-last;$('net').textContent=d<1500?'Connected':'No connection for '+(last?Math.round(d/1000)+' s':'a while');$('net').className=d<1500?'y':'n';setTimeout(tick,200)}tick();
+</script></html>

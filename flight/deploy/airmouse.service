@@ -1,0 +1,17 @@
+[Unit]
+Description=AirMouse navigation
+After=network.target
+
+[Service]
+User=__USER__
+WorkingDirectory=__DIR__
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m airmouse.app
+# never restart by itself: if it stops in flight, the flight controller lands the drone
+Restart=no
+Nice=-10
+CPUSchedulingPolicy=rr
+CPUSchedulingPriority=20
+
+[Install]
+WantedBy=multi-user.target

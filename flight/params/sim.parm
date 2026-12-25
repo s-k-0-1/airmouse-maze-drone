@@ -1,0 +1,9 @@
+# Only for the simulated controller
+SIM_RATE_HZ,800
+SCHED_LOOP_RATE,400
+BATT_MONITOR,4
+SIM_BARO_RND,0.1
+LOG_DISARMED,0
+# motor order of the simulated frame
+FRAME_TYPE,1
+SIM_BARO_DRIFT,0.01

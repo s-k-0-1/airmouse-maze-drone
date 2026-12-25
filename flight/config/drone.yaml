@@ -1,0 +1,52 @@
+# One file for simulation and the real drone. Measure the real values and change them here.
+# "assumed" = estimate until the parts are bought and weighed.
+airframe:
+  mass_kg: 1.80            # assumed
+  inertia: [0.011, 0.013, 0.021]   # assumed, kg m2: roll, pitch, yaw
+  arm_m: 0.113             # motor offset forward and sideways (7-inch frame, 320 mm diagonal)
+  guard_radius_m: 0.099    # propeller guard ring
+  leg_m: 0.09              # body centre above the floor when landed
+  motor_max_thrust_n: 20.6 # 2807 1300KV on 6S, from a listing
+  motor_tau_s: 0.03        # assumed
+  torque_ratio: 0.013      # assumed
+  prop_area_m2: 0.02483
+  prop_efficiency: 0.5     # assumed
+  avionics_w: 30           # Jetson + laser + camera, assumed
+  battery_wh: 111          # 6S 5000 mAh
+  drag: 0.35               # assumed
+  gust: 1.0                # air bouncing off walls, 1 = default level
+lidar:                     # RPLIDAR A1, clockwise, 0 degrees = forward
+  offset: [0.0, 0.0, 0.07] # forward, left, up from body centre
+  yaw_deg: 0.0             # rotation of the laser on the drone
+  hz: 5.5
+  samples_per_s: 2000      # standard scan mode
+  min_m: 0.15
+  max_m: 12.0
+camera:                    # RealSense D455
+  offset: [0.12, 0.0, 0.0]
+  pitch_deg: 24            # tilted down
+  hfov_deg: 86
+  vfov_deg: 57
+  min_m: 0.6
+  max_m: 6.0
+mission:
+  altitude_m: 1.15
+  speed: 0.7               # m/s on straights. Use 0.4 for the first real flights
+  accel: 0.5               # m/s2: gentle starts and stops, the drone rocks less
+  jerk: 3.0                # m/s3: how suddenly the acceleration may change
+  turn_rate: 1.0           # rad/s
+  turn_accel: 1.5
+  corner_accel: 0.8
+  start_xy: [0.5, -0.5]    # pad centre: 0.5 m right and 0.5 m outside of the arena corner
+  time_limit_s: 1500
+  battery_home: 0.28       # fly home below this
+  auto_start: false        # false: waits for START on the ground station page
+link:                      # Jetson <-> Lucid H7, UART7
+  fc: /dev/ttyTHS1
+  baud: 921600
+ports:
+  lidar: /dev/rplidar
+  camera: d455
+gcs:
+  port: 8080
+  key: ""                  # set a word here to open the page to other computers: http://<jetson>:8080/?key=word

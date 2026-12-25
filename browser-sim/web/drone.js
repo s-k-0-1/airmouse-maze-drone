@@ -1,0 +1,24 @@
+// The aircraft, built from the same dimensions the physics uses. Each part keeps an offset for the take-apart view.
+import * as T from 'three';
+import { HW } from '../core/hardware.js';
+const A = HW.arm, mat = (c, r = 0.6, m = 0.1) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), C = { carbon: mat(0x23282b), pcb: mat(0x15573f), black: mat(0x111416, 0.4), alu: mat(0x9aa5aa, 0.35, 0.7), orange: mat(0xd9731a), bat: mat(0x2f4f8f), gold: mat(0xc9a24a, 0.4, 0.6), white: mat(0xe8ebea) };
+const box = (x, y, z, m, p = [0, 0, 0]) => { const o = new T.Mesh(new T.BoxGeometry(x, y, z), m); o.position.set(...p); return o; }, cyl = (r, h, m, p = [0, 0, 0], r2 = r) => { const o = new T.Mesh(new T.CylinderGeometry(r2, r, h, 28), m); o.rotation.x = Math.PI / 2; o.position.set(...p); return o; };
+export function makeDrone() {
+  const root = new T.Group(), parts = {}, add = (id, z, ex, ...m) => { const g = new T.Group(); m.forEach((x) => g.add(x)); g.position.z = z; g.userData = { z, ex }; root.add(g); parts[id] = g; return g; }, R = [[A, A], [-A, -A], [A, -A], [-A, A]];
+  const arms = R.slice(0, 1).concat(R.slice(2, 3)).map(([x, y]) => { const o = box(2.1 * Math.hypot(A, A), 0.022, 0.006, C.carbon); o.rotation.z = Math.atan2(y, x); return o; });
+  add('frame', -0.012, [0, 0, 0], ...arms, box(0.15, 0.052, 0.003, C.carbon, [0, 0, 0.005]), box(0.15, 0.052, 0.003, C.carbon, [0, 0, 0.05]), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => cyl(0.0025, 0.045, C.orange, [a * 0.065, b * 0.02, 0.028])), ...R.map(([x, y]) => cyl(0.004, HW.legs - 0.012, C.carbon, [x, y, -(HW.legs - 0.012) / 2])));
+  add('motors', -0.002, [0, 0, 0.06], ...R.flatMap(([x, y]) => [cyl(0.017, 0.016, C.alu, [x, y, 0.004]), cyl(0.003, 0.012, C.orange, [x, y, 0.016])]));
+  const props = R.map(([x, y], i) => { const g = new T.Group(); g.position.set(x, y, 0); for (let k = 0; k < 3; k++) { const b = box(0.08, 0.016, 0.0015, C.orange, [0.044, 0, 0]); const h = new T.Group(); b.rotation.x = 0.25 * (i < 2 ? 1 : -1); h.rotation.z = k * 2 * Math.PI / 3; h.add(b); g.add(h); } const d = new T.Mesh(new T.CircleGeometry(0.0889, 40), new T.MeshBasicMaterial({ color: 0xd9731a, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false })); d.visible = false; g.add(d); g.userData = { disc: d, s: i < 2 ? 1 : -1 }; return g; });
+  add('props', 0.018, [0, 0, 0.12], ...props);
+  add('guards', 0.018, [0, 0, 0.19], ...R.flatMap(([x, y]) => { const out = [new T.Mesh(new T.TorusGeometry(HW.guardR - 0.002, 0.0025, 8, 56), C.black)]; out[0].position.set(x, y, 0); for (let k = 0; k < 3; k++) { const s = box(HW.guardR, 0.003, 0.002, C.black, [HW.guardR / 2, 0, -0.012]), h = new T.Group(); h.position.set(x, y, 0); h.rotation.z = k * 2.094 + 0.5; h.add(s); out.push(h); } return out; }));
+  add('esc', 0, [0, 0, 0.0], box(0.04, 0.042, 0.004, C.pcb), box(0.032, 0.012, 0.004, C.black, [0, 0.01, 0.004]), box(0.032, 0.012, 0.004, C.black, [0, -0.01, 0.004])).userData.ex = [0, -0.26, 0.0];
+  add('fc', 0.014, [0, 0.3, 0.0], box(0.036, 0.036, 0.002, C.black), box(0.012, 0.012, 0.002, C.alu, [0, 0, 0.002]), box(0.006, 0.006, 0.0015, C.gold, [0.011, 0.008, 0.002]), ...[-1, 1].map((k) => box(0.02, 0.004, 0.004, C.white, [0, k * 0.0155, 0.002])));
+  add('jetson', 0.05, [-0.1, 0, 0.3], box(0.09, 0.07, 0.004, C.pcb, [-0.01, 0, -0.008]), box(0.07, 0.05, 0.008, C.black, [-0.01, 0, -0.002]), ...Array.from({ length: 9 }, (_, k) => box(0.068, 0.0018, 0.012, C.alu, [-0.01, -0.022 + k * 0.0055, 0.006])));
+  const head = new T.Group(); head.add(cyl(0.035, 0.022, C.black, [0, 0, 0.018]), box(0.004, 0.02, 0.01, C.orange, [0.0345, 0, 0.018])); const L = add('lidar', 0.072, [0.02, 0, 0.42], cyl(0.0485, 0.014, C.black, [0, 0, 0]), head); L.userData.head = head;
+  const cam = new T.Group(); cam.add(box(0.026, 0.124, 0.029, C.alu), ...[[-0.047, 0.006], [0.047, 0.006], [0.012, 0.0045], [-0.02, 0.004]].map(([y, r]) => { const o = new T.Mesh(new T.CylinderGeometry(r, r, 0.004, 18), C.black); o.rotation.z = Math.PI / 2; o.position.set(0.014, y, 0); return o; })); cam.rotation.y = HW.depth.pitch * Math.PI / 180; add('d455', 0.0, [0.22, 0, 0.06], cam).position.x = 0.115; parts.d455.userData.x = 0.115;
+  add('battery', -0.042, [0, 0, -0.16], box(0.15, 0.046, 0.042, C.bat), box(0.02, 0.047, 0.043, C.black, [0.03, 0, 0]), box(0.02, 0.047, 0.043, C.black, [-0.03, 0, 0]));
+  add('misc', 0.03, [-0.22, -0.2, 0.02], box(0.022, 0.03, 0.012, C.black, [-0.075, 0, 0]), cyl(0.002, 0.07, C.black, [-0.085, 0, 0.035]));
+  const explode = (k) => { for (const g of Object.values(parts)) { const { z, ex, x = 0 } = g.userData; g.position.set(x + ex[0] * k, ex[1] * k, z + ex[2] * k); } };
+  const spin = (dt, on, still) => { for (const p of props) { if (on) p.rotation.z += p.userData.s * dt * 41; p.userData.disc.visible = on; } if (!still) head.rotation.z += dt * 2 * Math.PI * 5.5; };
+  return { root, parts, explode, spin };
+}

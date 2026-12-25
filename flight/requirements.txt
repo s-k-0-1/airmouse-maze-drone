@@ -1,0 +1,7 @@
+# For the simulation on a PC. The Jetson uses deploy/install_jetson.sh.
+numpy==2.2.6
+numba==0.65.1
+scipy>=1.11
+pymavlink==2.4.49
+pyserial>=3.5
+PyYAML>=6.0

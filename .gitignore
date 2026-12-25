@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.claude/
+.installed
+build-ardupilot/
+airmouse-jetson.tar.gz
+flight/models/*.engine
+flight/models/*.onnx
+flight/params/tuned-real.parm

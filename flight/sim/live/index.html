@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AirMouse live</title>
+<link rel="stylesheet" href="live.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<main>
+<section id="world"><canvas id="gl"></canvas><div id="tags"></div>
+<div id="top"><div><b id="state">Connecting…</b><span id="note" role="status"></span></div><div class="seg" role="group" aria-label="View"><button data-v="chase" class="on">Follow</button><button data-v="above">Above</button><button data-v="free">Free</button></div></div>
+<div id="inset"><section class="feed"><h2>Depth camera</h2><canvas id="depth" width="32" height="21"></canvas></section><section class="feed"><h2>Map drawn by the drone <em id="cells"></em></h2><canvas id="map" width="840" height="900"></canvas></section></div>
+<div id="why"><b id="reason"></b><div id="gapbar" aria-hidden="true"><i></i></div><span id="gaptext"></span></div></section>
+<aside>
+<section class="feed"><h2>Drone camera <em id="seen"></em></h2><canvas id="cam" width="640" height="404"></canvas></section>
+<section class="feed"><h2>Laser scan, seen from above <em id="hz"></em></h2><canvas id="laser" width="620" height="620"></canvas></section>
+</aside>
+<footer><div id="tele"></div>
+<div class="bar"><button id="start" class="go" disabled>Start mission</button><button data-c="home">Fly home</button><button data-c="land">Land here</button><button id="stop" class="stop">Motors off</button>
+<span class="lab">Test it</span><button data-c="gust">Push the drone</button><button data-c="laser_off" id="laserb">Cut laser</button><button data-c="camera_off">Cut camera</button><button data-c="battery">Low battery</button>
+<span class="lab">Maze</span><select id="maze" aria-label="Maze"></select><button id="again">New flight</button></div></footer>
+</main><script type="module" src="live.js"></script></html>

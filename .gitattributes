@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.hex -text
+*.apj -text
+*.pt binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.stl binary
+flight/bin/arducopter binary
+flight/sim/live/vendor/* linguist-vendored
+hardware/vendor/* linguist-vendored
+flight/results/* linguist-generated
+browser-sim/results/* linguist-generated
+flight/sim/mazes/* linguist-generated

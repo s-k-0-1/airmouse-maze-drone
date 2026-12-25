@@ -1,0 +1,84 @@
+# ArduCopter 4.6.3. Used by BOTH the simulation and the Lucid H7.
+FRAME_CLASS,1
+# --- position without GPS or compass: Jetson laser position + MTF-01 flow ---
+GPS1_TYPE,0
+COMPASS_ENABLE,0
+AHRS_EKF_TYPE,3
+EK2_ENABLE,0
+EK3_ENABLE,1
+EK3_SRC1_POSXY,6
+EK3_SRC1_VELXY,5
+EK3_SRC1_POSZ,6
+EK3_SRC1_VELZ,0
+EK3_SRC1_YAW,6
+EK3_SRC_OPTIONS,0
+# if the Jetson stops, height comes from the barometer: trust it enough to land safely (default 2 let height drift 2 m)
+EK3_ALT_M_NSE,0.4
+# The floor of the maze is flat. By default the controller takes a person or box below for rising ground, keeps believing it for
+# seconds and misjudges its speed by a quarter (10-20 cm position error). These two make it hold on to the real floor.
+EK3_TERR_GRAD,0
+EK3_RNG_M_NSE,5
+VISO_TYPE,1
+VISO_DELAY_MS,0
+VISO_POS_M_NSE,0.04
+VISO_YAW_M_NSE,0.05
+FLOW_TYPE,5
+RNGFND1_TYPE,10
+RNGFND1_ORIENT,25
+RNGFND1_MIN_CM,2
+RNGFND1_MAX_CM,700
+RNGFND1_GNDCLEAR,4
+# --- serial ports, same numbers as the Lucid H7 ---
+SERIAL4_PROTOCOL,1
+SERIAL4_BAUD,115
+SERIAL7_PROTOCOL,2
+SERIAL7_BAUD,921
+SYSID_MYGCS,245
+# --- failsafes ---
+# Jetson silent for 2 s: land on the MTF-01 alone
+FS_GCS_ENABLE,5
+FS_GCS_TIMEOUT,2
+FS_EKF_ACTION,1
+FS_EKF_THRESH,0.8
+FS_THR_ENABLE,3
+# keep flying a mission if the remote control goes out of range; do not interrupt a landing; leave the safety pilot in charge if the Jetson stops
+FS_OPTIONS,28
+FS_CRASH_CHECK,1
+GUID_TIMEOUT,1
+GUID_OPTIONS,4
+BATT_LOW_TIMER,8
+BATT_CAPACITY,5000
+BATT_LOW_VOLT,21.0
+BATT_CRT_VOLT,20.4
+BATT_FS_LOW_ACT,0
+BATT_FS_CRT_ACT,1
+# --- limits for flying in 1 m corridors ---
+ANGLE_MAX,2000
+PSC_JERK_XY,20
+PSC_JERK_Z,8
+WPNAV_ACCEL,400
+WPNAV_SPEED,150
+WPNAV_SPEED_UP,60
+WPNAV_SPEED_DN,50
+LOIT_SPEED,100
+PILOT_SPEED_UP,60
+PILOT_SPEED_DN,40
+LAND_SPEED,30
+LAND_SPEED_HIGH,35
+LAND_REPOSITION,1
+DISARM_DELAY,10
+# --- motors: 6S ---
+MOT_THST_EXPO,0.65
+MOT_THST_HOVER,0.21
+MOT_HOVER_LEARN,2
+MOT_BAT_VOLT_MAX,25.2
+MOT_BAT_VOLT_MIN,19.8
+MOT_SPIN_ARM,0.06
+MOT_SPIN_MIN,0.09
+# --- where the MTF-01 sits: metres forward, right, down from the centre. Measure on the real drone. ---
+FLOW_POS_X,-0.05
+FLOW_POS_Y,0
+FLOW_POS_Z,0.05
+RNGFND1_POS_X,-0.05
+RNGFND1_POS_Y,0
+RNGFND1_POS_Z,0.05

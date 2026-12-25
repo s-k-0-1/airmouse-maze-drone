@@ -1,0 +1,16 @@
+name: Setup and flight check
+on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  fresh-computer:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup, exactly as in the README
+        run: bash setup.sh
+      - name: Short flight on real ArduPilot, then recall
+        run: |
+          cd flight
+          ../.venv/bin/python -m sim.fly 307 --fault home@25 | tee flight.txt
+          grep -q 'contacts 0 crash 0' flight.txt && grep -q 'Landed on the launch pad' flight.txt

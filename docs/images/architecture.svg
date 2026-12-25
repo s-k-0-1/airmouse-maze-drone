@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" width="980" height="560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4d5b68"/></marker></defs>
+<rect width="980" height="560" fill="#ffffff"/>
+<text x="490" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#17202a">System architecture</text>
+<text x="490" y="55" text-anchor="middle" font-size="13" fill="#5d6878">The same drone program runs on the real parts and in the simulator</text>
+<g stroke-width="1.5">
+<rect x="30" y="80" width="230" height="245" rx="10" fill="#fff3ea" stroke="#f0641e"/>
+<rect x="340" y="80" width="300" height="245" rx="10" fill="#eef6ff" stroke="#2b7fff"/>
+<rect x="720" y="80" width="230" height="245" rx="10" fill="#eafaf3" stroke="#0ea371"/>
+<rect x="30" y="385" width="920" height="145" rx="10" fill="#f6f8fa" stroke="#c3ccd4"/></g>
+<g font-size="14" font-weight="700"><text x="46" y="106" fill="#a5410d">SENSORS</text><text x="356" y="106" fill="#14538f">JETSON ORIN NANO</text><text x="736" y="106" fill="#0b6b4a">TBS LUCID H7</text><text x="46" y="412" fill="#17202a">SIMULATOR ON A PC: takes the place of the sensors, the motors and the maze</text></g>
+<g font-size="13" fill="#22384c">
+<text x="46" y="134" font-weight="600">RPLIDAR A1</text><text x="46" y="152">walls all round, 5.5 times a second</text>
+<text x="46" y="184" font-weight="600">RealSense D455</text><text x="46" y="202">colour and depth, 24° down</text>
+<text x="46" y="248" font-weight="600">MTF-01</text><text x="46" y="266">movement over the floor, height</text><text x="46" y="284">goes straight to the Lucid</text>
+<text x="356" y="134">Map: matches scans to the 1 m grid</text><text x="356" y="158">Position: laser + flow + height</text><text x="356" y="182">Route: most room to every wall</text><text x="356" y="206">Mission: where to look next, when to go home</text><text x="356" y="230">Survivors: YOLO pose, many clear looks</text><text x="356" y="254">Ground station page, port 8080</text><text x="356" y="290" font-style="italic" fill="#5d6878">Python, no ROS, no visual odometry</text>
+<text x="736" y="134">ArduPilot Copter 4.6.3</text><text x="736" y="158">Position filter (EKF3)</text><text x="736" y="182">PID and motor control</text><text x="736" y="206">Failsafes and arming checks</text><text x="736" y="230">Radio for the safety pilot</text><text x="736" y="290" font-style="italic" fill="#5d6878">lands alone if the Jetson stops</text></g>
+<g stroke="#4d5b68" stroke-width="1.8" fill="none"><path d="M262 165H336" marker-end="url(#a)"/><path d="M644 165H716" marker-start="url(#a)" marker-end="url(#a)"/><path d="M262 262H296V345H835V329" marker-end="url(#a)"/><path d="M145 383V329" marker-end="url(#a)" stroke-dasharray="5 4"/><path d="M890 329V383" marker-end="url(#a)" stroke-dasharray="5 4"/></g>
+<g font-size="11.5" fill="#4d5b68" text-anchor="middle"><text x="299" y="157">USB</text><text x="680" y="157">MAVLink</text><text x="680" y="182">UART7</text><text x="565" y="361">UART4</text></g>
+<g stroke="#c3ccd4" fill="#ffffff"><rect x="46" y="428" width="205" height="84" rx="8"/><rect x="270" y="428" width="205" height="84" rx="8"/><rect x="494" y="428" width="205" height="84" rx="8"/><rect x="718" y="428" width="216" height="84" rx="8"/></g>
+<g font-size="13" fill="#22384c"><text x="58" y="450" font-weight="600">60 mazes, 15 × 15 m</text><text x="58" y="471">walls, survivors, boxes</text><text x="58" y="490">rulebook scoring</text>
+<text x="282" y="450" font-weight="600">Simulated sensors</text><text x="282" y="471">same serial protocols,</text><text x="282" y="490">noise and lost readings</text>
+<text x="506" y="450" font-weight="600">Physics</text><text x="506" y="471">weight, motors, gusts</text><text x="506" y="490">near walls, battery</text>
+<text x="730" y="450" font-weight="600">Real ArduPilot code</text><text x="730" y="471">the same version as on the</text><text x="730" y="490">Lucid, running on the PC</text></g>
+</svg>
